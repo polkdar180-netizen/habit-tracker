@@ -1,0 +1,48 @@
+# Сборка APK в облаке GitHub (бесплатно для публичных репозиториев). Файл НЕ проверялся на реальном запуске.
+name: Build APK
+on:
+  push:                                    # сборка стартует сама после загрузки файлов в репозиторий
+    branches: [main, master]
+  workflow_dispatch:                       # или вручную: вкладка Actions -> Build APK -> Run workflow
+    inputs:
+      with_notifications:
+        description: "Включить напоминания о лекарствах (двухшаговая сборка). Если сборка падает — запустите с false"
+        type: boolean
+        default: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Установка зависимостей
+        run: |
+          python -m pip install --upgrade pip
+          pip install "flet>=0.84,<0.90" "flet-cli>=0.84,<0.90" flet-geolocator flet-stt flet-android-notifications || pip install "flet[all]>=0.84,<0.90" flet-geolocator flet-stt flet-android-notifications
+      - name: Тесты (логика, без телефона)
+        run: python -m unittest discover -s tests
+      - name: Без напоминаний — убрать пакет уведомлений
+        if: ${{ github.event.inputs.with_notifications == 'false' }}
+        run: sed -i '/flet-android-notifications/d' pyproject.toml
+      - name: Сборка APK (шаг 1)
+        run: flet build apk -v
+      - name: Сборка APK с напоминаниями (шаг 2)
+        if: ${{ github.event.inputs.with_notifications != 'false' }}
+        run: |
+          flet-android-notifications-patch --project-root build/flutter
+          cd build/flutter && flutter build apk --release
+      - name: Собрать готовые файлы
+        run: |
+          mkdir -p out
+          find build -name "*.apk" -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tracker-apk
+          path: out/*.apk
