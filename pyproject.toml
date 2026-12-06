@@ -1,0 +1,39 @@
+[project]
+name = "habit-tracker"
+version = "5.0.0"
+description = "Трекер активности: три языка, пол, ИИ-помощник, голос, погода, план под возраст, режим болезни, лекарства"
+requires-python = ">=3.11"
+# После первого успешного запуска зафиксируйте точные версии (pip freeze)
+dependencies = [
+  "flet>=0.84,<0.90",
+  "flet-geolocator>=0.84,<0.90",
+  "flet-android-notifications",     # напоминания о лекарствах и занятиях (Android)
+  "flet-stt",                       # голосовой ввод (распознавание речи)
+  # "flet-step-counter",            # своё расширение шагомера — см. native/README.md
+]
+
+[tool.flet]
+org = "kz.student"
+product = "Трекер активности"
+company = "Student"
+copyright = "Copyright (C) 2026"
+permissions = ["location"]
+
+[tool.flet.app]
+path = "src"
+
+[tool.flet.android.permission]
+"android.permission.ACCESS_FINE_LOCATION" = true
+"android.permission.ACCESS_COARSE_LOCATION" = true
+"android.permission.ACTIVITY_RECOGNITION" = true       # аппаратный шагомер
+"android.permission.POST_NOTIFICATIONS" = true         # уведомления (Android 13+)
+"android.permission.SCHEDULE_EXACT_ALARM" = true       # точное время напоминаний
+"android.permission.RECEIVE_BOOT_COMPLETED" = true     # напоминания переживают перезагрузку
+"android.permission.RECORD_AUDIO" = true               # голосовой ввод
+"android.permission.INTERNET" = true                   # ИИ-помощник и погода
+
+[tool.flet.ios.info]
+NSLocationWhenInUseUsageDescription = "Геолокация нужна, чтобы записать маршрут вашей прогулки. Данные остаются на телефоне."
+NSMotionUsageDescription = "Датчик движения нужен для подсчёта шагов."
+NSMicrophoneUsageDescription = "Микрофон нужен для голосового общения с помощником."
+NSSpeechRecognitionUsageDescription = "Распознавание речи нужно для голосовых сообщений помощнику."
