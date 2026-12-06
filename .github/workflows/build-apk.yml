@@ -27,7 +27,6 @@ jobs:
           pip install "flet>=0.84,<0.90" "flet-cli>=0.84,<0.90" flet-geolocator flet-stt flet-android-notifications || pip install "flet[all]>=0.84,<0.90" flet-geolocator flet-stt flet-android-notifications
       - name: Тесты (логика, без телефона)
         run: python -m unittest discover -s tests
-        working-directory: habit_tracker
       - name: Без напоминаний — убрать пакет уведомлений
         if: ${{ github.event.inputs.with_notifications == 'false' }}
         run: sed -i '/flet-android-notifications/d' pyproject.toml
@@ -41,7 +40,7 @@ jobs:
       - name: Собрать готовые файлы
         run: |
           mkdir -p out
-          find build -name "*.apk" -exec cp {} out/ \;
+          find . -name "*.apk" -not -path "./out/*" -exec cp {} out/ \;
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
